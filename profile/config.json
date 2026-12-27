@@ -6,25 +6,30 @@
   "about": [
     { "text": "building RationStock, live stock alerts for ration shops", "when": "now" },
     { "text": "learning full stack development, one project at a time", "when": "this year" },
-    { "text": "built WorkConnect, a skilled-worker finder for Kerala", "when": "2026" },
+    { "text": "built Work Buddy, a skilled-worker finder for Kerala", "when": "2026" },
     { "text": "init: BCA student, final year", "when": "2026-27" }
   ],
-  "stack": ["HTML", "CSS", "JavaScript", "React", "Next.js", "Node.js", "MongoDB", "Git"],
+  "stack": ["JavaScript", "Next.js", "React", "Node.js", "HTML", "CSS", "Git"],
   "projects": [
     {
       "name": "RationStock",
-      "url": "https://github.com/anvithaik?tab=repositories",
-      "description": "Shows ration shop stock, holidays and deadlines, so customers don't have to call.",
-      "language": "JavaScript",
-      "tags": ["PWA", "SaaS", "AI"]
+      "url": "https://rationstock.vercel.app/",
+      "description": "Shows if your ration shop is open and which stock has arrived for your card, before you go.",
+      "language": "Next.js",
+      "tags": ["PWA", "voice", "live demo"]
     },
     {
-      "name": "WorkConnect",
-      "url": "https://github.com/anvithaik?tab=repositories",
-      "description": "Helps people in Kerala find skilled local workers near them.",
-      "language": "JavaScript",
-      "tags": ["full stack", "AI"]
+      "name": "Work Buddy",
+      "url": "https://work-buddyy.vercel.app/",
+      "description": "Helps people in Kerala find verified skilled workers nearby, book a slot and chat.",
+      "language": "Next.js",
+      "tags": ["AI", "voice", "live demo"]
     }
   ],
-  "links": { "instagram": "", "github": "https://github.com/anvithaik", "linkedin": "", "email": "" }
+  "links": {
+    "instagram": "https://www.instagram.com/anvitha.i.k/",
+    "github": "https://github.com/anvithaik",
+    "linkedin": "https://www.linkedin.com/in/anvithaik/",
+    "email": ""
+  }
 }
