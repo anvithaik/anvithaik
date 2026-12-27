@@ -1,16 +1,30 @@
-## Hi there 👋
-
-<!--
-**anvithaik/anvithaik** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+<!-- Made by profile/render.mjs. Edit profile/config.json, not this file. -->
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><img src="./profile/cards/header-light.svg" width="100%" alt="ANVITHA, Full stack developer, India"></picture>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg"><img src="./profile/cards/about-light.svg" width="100%" alt="About: building RationStock, live stock alerts for ration shops; learning full stack development, one project at a time; built WorkConnect, a skilled-worker finder for Kerala; init: BCA student, final year"></picture>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg"><img src="./profile/cards/stack-light.svg" width="100%" alt="Stack: HTML, CSS, JavaScript, React, Next.js, Node.js, MongoDB, Git"></picture>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><img src="./profile/cards/stats-light.svg" width="49%" alt="Stats: 240 commits, 12 pull requests, 8 issues, 5 stars, 14 repos"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><img src="./profile/cards/languages-light.svg" width="49%" alt="Languages: JavaScript 52%, HTML 21%, CSS 17%, Python 10%"></picture>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg"><img src="./profile/cards/streak-light.svg" width="100%" alt="659 contributions in the last year, current streak 1 days, longest streak 29 days"></picture>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-dark.svg"><img src="./profile/cards/projects-light.svg" width="100%" alt="Projects"></picture>
+</p>
+<p align="center">
+  <a href="https://github.com/anvithaik?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg"><img src="./profile/cards/project-1-light.svg" width="49%" alt="RationStock: Shows ration shop stock, holidays and deadlines, so customers don't have to call."></picture></a>
+  <a href="https://github.com/anvithaik?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg"><img src="./profile/cards/project-2-light.svg" width="49%" alt="WorkConnect: Helps people in Kerala find skilled local workers near them."></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/anvithaik"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-github-dark.svg"><img src="./profile/cards/link-github-light.svg" width="23%" alt="GitHub"></picture></a>
+</p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg"><img src="./profile/cards/footer-light.svg" width="100%" alt="git push origin main. Everything up-to-date"></picture>
+</p>

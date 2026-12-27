@@ -1,0 +1,30 @@
+{
+  "username": "anvithaik",
+  "name": "ANVITHA",
+  "role": "Full stack developer",
+  "location": "India",
+  "about": [
+    { "text": "building RationStock, live stock alerts for ration shops", "when": "now" },
+    { "text": "learning full stack development, one project at a time", "when": "this year" },
+    { "text": "built WorkConnect, a skilled-worker finder for Kerala", "when": "2026" },
+    { "text": "init: BCA student, final year", "when": "2026-27" }
+  ],
+  "stack": ["HTML", "CSS", "JavaScript", "React", "Next.js", "Node.js", "MongoDB", "Git"],
+  "projects": [
+    {
+      "name": "RationStock",
+      "url": "https://github.com/anvithaik?tab=repositories",
+      "description": "Shows ration shop stock, holidays and deadlines, so customers don't have to call.",
+      "language": "JavaScript",
+      "tags": ["PWA", "SaaS", "AI"]
+    },
+    {
+      "name": "WorkConnect",
+      "url": "https://github.com/anvithaik?tab=repositories",
+      "description": "Helps people in Kerala find skilled local workers near them.",
+      "language": "JavaScript",
+      "tags": ["full stack", "AI"]
+    }
+  ],
+  "links": { "instagram": "", "github": "https://github.com/anvithaik", "linkedin": "", "email": "" }
+}
