@@ -15,12 +15,12 @@ const THEMES = {
   light: {
     card: '#FBF3EC', border: '#EAD3CC', text: '#1E0B0C', dim: '#7A5E5A', accent: '#E1141A',
     lv: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'],
-    face: ['#5E060A', '#8A0A0F', '#B80F15', '#E1141A', '#EA5A54', '#F08A80', '#F5B3AA'],
+    face: ['#4A0508', '#7A090E', '#AE0E14', '#E1141A', '#EE665F', '#F5A299', '#F9CDC5'],
   },
   dark: {
     card: '#140A0B', border: '#2E1A1C', text: '#FBF3EC', dim: '#A98F8B', accent: '#FF5A5E',
     lv: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'],
-    face: ['#4A0C10', '#6A0E13', '#8F1117', '#B8131A', '#E1141A', '#FF5A5E', '#FF9A94'],
+    face: ['#430B0F', '#6A0E13', '#9A1218', '#E1141A', '#FF5A5E', '#FFB0A8', '#FFE3DC'],
   },
 };
 
@@ -77,28 +77,61 @@ class Card {
 // ---------- 5x7 pixel font ----------
 const PX = { A: '01110 10001 10001 11111 10001 10001 10001', B: '11110 10001 10001 11110 10001 10001 11110', C: '01111 10000 10000 10000 10000 10000 01111', D: '11110 10001 10001 10001 10001 10001 11110', E: '11111 10000 10000 11110 10000 10000 11111', F: '11111 10000 10000 11110 10000 10000 10000', G: '01111 10000 10000 10011 10001 10001 01111', H: '10001 10001 10001 11111 10001 10001 10001', I: '11111 00100 00100 00100 00100 00100 11111', J: '00111 00010 00010 00010 00010 10010 01100', K: '10001 10010 10100 11000 10100 10010 10001', L: '10000 10000 10000 10000 10000 10000 11111', M: '10001 11011 10101 10101 10001 10001 10001', N: '10001 11001 10101 10101 10011 10001 10001', O: '01110 10001 10001 10001 10001 10001 01110', P: '11110 10001 10001 11110 10000 10000 10000', Q: '01110 10001 10001 10001 10101 10010 01101', R: '11110 10001 10001 11110 10100 10010 10001', S: '01111 10000 10000 01110 00001 00001 11110', T: '11111 00100 00100 00100 00100 00100 00100', U: '10001 10001 10001 10001 10001 10001 01110', V: '10001 10001 10001 10001 10001 01010 00100', W: '10001 10001 10001 10101 10101 11011 10001', X: '10001 10001 01010 00100 01010 10001 10001', Y: '10001 10001 01010 00100 00100 00100 00100', Z: '11111 00001 00010 00100 01000 10000 11111', ' ': '00000 00000 00000 00000 00000 00000 00000' };
 
-// ---------- photo -> 40x40 levels (-1 = background) ----------
+// ---------- photo -> 80x80 shades (-1 = background) ----------
+const GRID = 80, SHADES = 18;
 async function portrait() {
-  const N = 40;
-  const { data } = await sharp(new URL('avatar.jpg', here).pathname.replace(/%20/g, ' ')).rotate().toColourspace('srgb').removeAlpha().resize(N, N, { fit: 'cover', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
-  const lum = [], sat = [];
-  for (let i = 0; i < N * N; i++) {
-    const [r, g, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
-    lum.push((0.299 * r + 0.587 * g + 0.114 * b) / 255);
-    sat.push((Math.max(r, g, b) - Math.min(r, g, b)) / (Math.max(r, g, b) || 1));
-  }
-  // The plain, light background: flood in from the top and side edges
-  const bg = new Set(), q = [];
-  const isBg = (i) => lum[i] > 0.42 && sat[i] < 0.32;
-  for (let k = 0; k < N; k++) for (const i of [k, k * N, k * N + N - 1]) if (isBg(i)) q.push(i);
+  const N = GRID, K = 6, M = N * K;
+  const img = sharp(await readFile(new URL('avatar.jpg', here))).rotate().toColourspace('srgb').removeAlpha().resize(M, M, { fit: 'cover' });
+  const px = await img.clone().raw().toBuffer(), soft = await img.clone().blur(1.2).raw().toBuffer();
+  const L = (p, i) => 0.299 * p[i * 3] + 0.587 * p[i * 3 + 1] + 0.114 * p[i * 3 + 2];
+  // Background: flood in from the top and side edges over light, grey-ish pixels
+  const isBg = (i) => { const c = [soft[i * 3], soft[i * 3 + 1], soft[i * 3 + 2]], hi = Math.max(...c); return L(soft, i) > 160 && (hi - Math.min(...c)) / hi < 0.17; };
+  const bg = new Uint8Array(M * M), q = [];
+  for (let k = 0; k < M; k++) q.push(k, k * M, k * M + M - 1);
   while (q.length) {
-    const i = q.pop(); if (bg.has(i)) continue; bg.add(i);
-    const x = i % N, y = (i / N) | 0;
-    for (const [a, b] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) if (a >= 0 && b >= 0 && a < N && b < N && isBg(b * N + a)) q.push(b * N + a);
+    const i = q.pop(); if (bg[i] || !isBg(i)) continue; bg[i] = 1;
+    const x = i % M;
+    if (x) q.push(i - 1); if (x < M - 1) q.push(i + 1); if (i >= M) q.push(i - M); if (i < M * M - M) q.push(i + M);
   }
-  const fg = lum.filter((_, i) => !bg.has(i)).sort((a, b) => a - b);
-  const lo = fg[(fg.length * 0.03) | 0], hi = fg[(fg.length * 0.97) | 0];
-  return lum.map((l, i) => (bg.has(i) ? -1 : Math.max(0, Math.min(6, Math.floor(Math.pow(Math.max(0, (l - lo) / (hi - lo)), 0.8) * 7)))));
+  let on = new Uint8Array(N * N); const lum = new Float64Array(N * N), warm = new Uint8Array(N * N), pink = new Float64Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let n = 0, l = 0, r = 0, g = 0, b = 0;
+    for (let v = 0; v < K; v++) for (let u = 0; u < K; u++) { const i = (y * K + v) * M + x * K + u; if (!bg[i]) { n++; l += L(px, i); r += px[i * 3]; g += px[i * 3 + 1]; b += px[i * 3 + 2]; } }
+    const j = y * N + x; on[j] = n > K * K * 0.5; lum[j] = n ? l / n : 0; warm[j] = r && (r - b) / r > 0.3 ? 1 : 0; pink[j] = (r - g) / (r - b || 1);
+  }
+  const near = (m, j, R, val) => { const x = j % N, y = (j / N) | 0; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const a = x + u, b = y + v; if (u * u + v * v <= R * R + 1 && a >= 0 && b >= 0 && a < N && b < N && !!m[b * N + a] === val) return true; } return false; };
+  // Close small dents in the outline, drop thin wisps, then keep only the person (largest piece)
+  const grow = (m, R) => m.map((_, j) => (near(m, j, R, true) ? 1 : 0)), shrink = (m, R) => m.map((_, j) => (near(m, j, R, false) ? 0 : 1));
+  on = grow(shrink(shrink(grow(on, 3), 3), 1), 1);
+  const seen = new Uint8Array(N * N); let best = [];
+  for (let s = 0; s < N * N; s++) if (on[s] && !seen[s]) {
+    const part = [], st = [s]; seen[s] = 1;
+    while (st.length) { const j = st.pop(), x = j % N; part.push(j); for (const k of [x ? j - 1 : -1, x < N - 1 ? j + 1 : -1, j - N, j + N]) if (k >= 0 && k < N * N && on[k] && !seen[k]) { seen[k] = 1; st.push(k); } }
+    if (part.length > best.length) best = part;
+  }
+  on.fill(0); for (const j of best) on[j] = 1;
+  // Wall light bleeds into hair and shirt edges: near the outline, use the dark tone from just inside
+  const deep = shrink(on, 3), fixed = lum.slice();
+  for (const j of best) if (!deep[j] && !warm[j]) {
+    const x = j % N, y = (j / N) | 0; let sum = 0, w = 0;
+    for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) { const a = x + u, b = y + v, k = b * N + a; if (a < 0 || b < 0 || a >= N || b >= N || !deep[k] || warm[k]) continue; const g = 1 / (1 + u * u + v * v); sum += lum[k] * g; w += g; }
+    fixed[j] = Math.min(lum[j] || 60, w ? sum / w : 60);
+  }
+  // Even out shadows on the skin (cheek, upper lip), but keep eyes, brows and lips strong
+  for (const j of best) if (warm[j] && lum[j] > 50) {
+    const x = j % N, y = (j / N) | 0; let sum = 0, w = 0;
+    for (let v = -14; v <= 14; v++) for (let u = -14; u <= 14; u++) { const a = x + u, b = y + v, k = b * N + a; if (a < 0 || b < 0 || a >= N || b >= N || !warm[k] || !on[k] || lum[k] < 80) continue; const g = Math.exp(-(u * u + v * v) / 90); sum += lum[k] * g; w += g; }
+    if (!w) continue;
+    const m = sum / w, d = lum[j] / m - 1, lip = Math.max(0, Math.min(1, (pink[j] - 0.8) / 0.12)), dark = Math.max(0, Math.min(1, (85 - lum[j]) / 30));
+    const keep = d < 0 ? 0.4 + 0.6 * Math.max(lip, dark) : 1;
+    fixed[j] = (m * 0.35 + 165 * 0.65) * (1 + d * keep - lip * 0.22);
+  }
+  const all = best.map((j) => fixed[j]).sort((a, b) => a - b), lo = all[(all.length * 0.03) | 0], hi = all[(all.length * 0.98) | 0];
+  return Array.from(fixed, (l, j) => (on[j] ? Math.round(Math.pow(Math.max(0, Math.min(1, (l - lo) / (hi - lo))), 0.85) * (SHADES - 1)) : -1));
+}
+function ramp(stops, v) {
+  const p = v * (stops.length - 1), i = Math.min(Math.floor(p), stops.length - 2), h = (c, k) => parseInt(c.slice(1 + k * 2, 3 + k * 2), 16);
+  return '#' + [0, 1, 2].map((k) => Math.round(h(stops[i], k) + (h(stops[i + 1], k) - h(stops[i], k)) * (p - i)).toString(16).padStart(2, '0')).join('');
 }
 
 // ---------- data ----------
@@ -147,19 +180,20 @@ const LINK_NAME = { instagram: 'Instagram', github: 'GitHub', linkedin: 'LinkedI
 
 function header(t) {
   const c = new Card('header', 1280, 420, t, 13, `${cfg.name}, ${cfg.role}, ${cfg.location}`);
-  // portrait
-  const N = 40, p = 8.8, s = 7.4, X = 34, Y = 34, r = 1.6, R = rng(3), groups = new Map();
-  let empty = '';
+  // portrait, drawn in grid units and scaled up
+  const N = GRID, p = 352 / N, R = rng(3), groups = new Map();
+  const cell = (x, y) => `M${x} ${y}h.6v.6h-.6z`;
   face.forEach((lv, i) => {
-    const x = i % N, y = (i / N) | 0, d = sq(X + x * p, Y + y * p, s, r);
-    empty += d;
     if (lv < 0) return;
-    const at = Math.round((0.2 + (x + y) * 0.022 + R() * 0.5) * 10) / 10;
+    const x = i % N, y = (i / N) | 0, at = Math.round((0.2 + (x + y) * 0.011 + R() * 0.5) * 10) / 10;
     if (!groups.has(at)) groups.set(at, {});
-    groups.get(at)[lv] = (groups.get(at)[lv] ?? '') + d;
+    groups.get(at)[lv] = (groups.get(at)[lv] ?? '') + cell(x, y);
   });
-  c.add(squares(empty, t.lv[0], r));
-  for (const [at, by] of groups) c.add(`<g class="${c.anim('fade', at, 0.3)}">${Object.entries(by).map(([lv, d]) => squares(d, t.face[lv], r)).join('')}</g>`);
+  const paint = (d, col) => `<path d="${d}" fill="${col}" stroke="${col}"/>`;
+  const empties = `<pattern id="e" width="1" height="1" patternUnits="userSpaceOnUse"><rect width=".86" height=".86" rx=".15" fill="${t.lv[0]}"/></pattern>`;
+  c.add(`<g transform="translate(34 34) scale(${p})" stroke-width=".26" stroke-linejoin="round"><rect width="${N}" height="${N}" fill="url(#e)"/><g transform="translate(.13 .13)">`);
+  for (const [at, by] of groups) c.add(`<g class="${c.anim('fade', at, 0.3)}">${Object.entries(by).map(([lv, d]) => paint(d, ramp(t.face, lv / (SHADES - 1)))).join('')}</g>`);
+  c.add('</g></g>');
   // name
   const name = cfg.name.toUpperCase().slice(0, 8), cols = Math.max(name.length * 6 - 1 + 4, 35), rows = 11;
   const gx = 430, gw = 812, q = gw / cols, qs = q * 0.82, qr = q * 0.16, gy = 142 - (rows * q) / 2 + 20;
@@ -179,7 +213,7 @@ function header(t) {
   const pc = (v) => n2((v / c.T) * 100) + '%';
   c.custom('noise', `0%{opacity:0}${pc(0.6)},${pc(1.4)}{opacity:.75}${pc(3.4)},to{opacity:0}`);
   c.add(`<g class="noise" opacity="0">${noise.map((d, i) => squares(d, t.lv[Math.min(i + 1, 3)], qr)).join('')}</g>`).add(letters);
-  c.defs = `<linearGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="n"><path d="${cells}"/></clipPath>`;
+  c.defs = empties + `<linearGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="n"><path d="${cells}"/></clipPath>`;
   c.custom('sweep', `0%,${pc(4)}{transform:translateX(0)}${pc(5.8)},to{transform:translateX(${gw + 220}px)}`);
   c.add(`<g clip-path="url(#n)"><rect class="sweep" x="${gx - 200}" y="${n1(gy)}" width="180" height="${n1(rows * q)}" fill="url(#g)"/></g>`);
   const ty = gy + rows * q + 50, size = Math.min(28, Math.floor(gw / (cfg.role.length * 0.6)));
